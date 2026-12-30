@@ -1,14 +1,14 @@
-"""The Docker image installs from pyproject.toml, not uv.lock, so every runtime
-dependency must stay on the major version it was tested on, or a new major
-release lands at build time. mcp 2.x removed mcp.server.fastmcp and
-crash-looped the container on 2026-10-06."""
+"""The Docker image installs what uv.lock names, so it runs the versions the tests
+ran. The bounds in pyproject.toml keep a new major release out of the lock:
+mcp 2.x removed mcp.server.fastmcp and crash-looped the container on 2026-10-06."""
 
 import tomllib
 from pathlib import Path
 
 from packaging.requirements import Requirement
 
-PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
+ROOT = Path(__file__).resolve().parent.parent
+PYPROJECT = ROOT / "pyproject.toml"
 
 
 def _escapes_tested_major(dep: str) -> bool:
@@ -34,3 +34,12 @@ def test_the_check_catches_loose_bounds():
     assert _escapes_tested_major("mcp[cli]>=1.4.1,<2; sys_platform == 'win32'")
     assert not _escapes_tested_major("mcp[cli]>=1.4.1,<2")
     assert not _escapes_tested_major("aiomqtt>=2.5.0,<3")
+
+
+def test_the_image_installs_the_tested_versions():
+    lines = (ROOT / "Dockerfile").read_text().splitlines()
+    [install] = [x for x in lines if "uv sync" in x]
+    assert "--locked" in install and "--no-dev" in install
+    assert not [x for x in lines if "pip install" in x and "uv==" not in x]
+    # the gateway starts it with "python": that has to be the one with the packages
+    assert "ENV PATH=/app/.venv/bin:$PATH" in lines
