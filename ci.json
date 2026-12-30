@@ -1,0 +1,1 @@
+{"test": ["sh", "-c", "uv run --locked --python 3.12 pytest -q"], "deploy": "none"}
