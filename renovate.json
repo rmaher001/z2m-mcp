@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Updates of what this repo uses (homelab-infra #1674): small steps merge by themselves: the required test runs each new version",
+  "extends": ["local>rmaher001/homelab-infra//renovate/tested"]
+}
